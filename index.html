@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>מתמטיקה בכיף עם רפאל</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Secular+One&family=Assistant:wght@400;600;700;800&display=swap">
+<style>
+:root{--bg:#fff7e6;--paper:#ffffff;--ink:#1f2a44;--muted:#5d6785;--line:#e6d9bd;
+  --sun:#ffb62e;--sun-d:#e59500;--good:#1fa463;--good-bg:#e3f7ec;--bad:#e2603f;--bad-bg:#fdeae4;--blue:#2f6fe0;--blue-bg:#e6efff;--violet:#7a4fd6;--teal:#14a3a3;
+  --f-display:"Secular One","Assistant",Arial,sans-serif;--f-body:"Assistant","Segoe UI",Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);background-image:radial-gradient(#f3e3bd 1.5px,transparent 1.5px);background-size:26px 26px;color:var(--ink);font-family:var(--f-body);font-size:20px;line-height:1.55}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 40px}
+h1,h2,h3{font-family:var(--f-display);font-weight:400;margin:0;line-height:1.15;text-wrap:balance}
+.ltr{direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.pill{background:var(--paper);border:2px solid var(--line);border-radius:999px;padding:4px 16px;font-weight:800}
+.pill button{background:none;color:var(--muted);padding:0;font-size:1rem}
+.btn{background:var(--sun);color:#3a2600;font-weight:800;font-size:1.2rem;padding:13px 26px;box-shadow:0 4px 0 var(--sun-d);transition:transform .1s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sun-d)}
+.btn.green{background:var(--good);color:#fff;box-shadow:0 4px 0 #14794a}
+.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.card{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:22px}
+/* home */
+.hero{text-align:center;padding:18px 10px 8px}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem);color:var(--ink)}
+.hero h1 em{font-style:normal;color:var(--sun-d)}
+.hero p{color:var(--muted);margin:8px 0 0;font-size:1.25rem}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.unit{background:var(--paper);border:3px solid var(--c);border-radius:24px;padding:20px;display:grid;gap:10px;text-align:right;color:var(--ink)}
+.unit:hover{transform:translateY(-3px)}
+.unit .ico{font-size:2.6rem;line-height:1}
+.unit h2{font-size:1.5rem;color:var(--c)}
+.unit .stars{font-size:1.5rem;letter-spacing:2px}
+.unit .go{font-weight:800;color:var(--c)}
+.bar{height:14px;border-radius:8px;background:#f1e6cc;overflow:hidden}.bar i{display:block;height:100%;background:var(--good);margin-inline-start:auto}
+/* gate */
+.gate{display:grid;gap:16px}
+.gate h1{font-size:2.2rem;color:var(--c)}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.ex{background:var(--blue-bg);border-radius:18px;padding:16px;display:grid;gap:8px}
+.ex.no{background:var(--bad-bg)}
+.ex h3{font-size:1.2rem}
+.tag{display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 14px;font-size:.95rem;font-weight:800;width:fit-content}
+.rule{background:#fff3cf;border:2px dashed var(--sun);border-radius:16px;padding:12px 16px;font-weight:700}
+svg{display:block;width:100%;height:auto}
+/* play */
+.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.vis{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:10px}
+.vis.clickable svg{cursor:crosshair}
+.panel{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:20px;display:grid;gap:13px}
+.dots{display:flex;gap:6px}.dots i{flex:1;height:10px;border-radius:6px;background:#f1e6cc}.dots i.done{background:var(--good)}.dots i.now{background:var(--sun)}
+.lvl{font-weight:800;color:var(--c)}
+.panel h2{font-size:1.55rem}
+.sub{color:var(--muted);margin:0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{background:var(--blue-bg);border:3px solid transparent;color:var(--ink);font-family:var(--f-display);font-size:1.45rem;padding:14px 10px;min-height:64px}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt.right{background:var(--good-bg);border-color:var(--good)}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);opacity:.8}
+.opt:disabled{cursor:default}
+.opts.wide{grid-template-columns:1fr}
+.fb{border-radius:16px;padding:12px 16px;border:2px solid}
+.fb.ok{background:var(--good-bg);border-color:var(--good)}
+.fb.no{background:var(--bad-bg);border-color:var(--bad)}
+.fb.hint{background:#fff3cf;border-color:var(--sun)}
+.fb b{font-size:1.15rem}
+.small{font-size:1rem}
+.big{font-family:var(--f-display);font-size:3rem;text-align:center;line-height:1.1}
+.end{text-align:center;display:grid;gap:12px;justify-items:center}
+.ping{animation:ping 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{from{transform:scale(.5);opacity:1}to{transform:scale(2.4);opacity:0}}
+.pop{animation:pop .45s}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="pill" id="tot"></span><span class="pill"><button id="mute" type="button">🔊 צלילים</button> · <button id="reset" type="button">התחלה מחדש</button></span></div>
+  <main id="app"></main>
+</div>
+<canvas id="confetti"></canvas>
+<script>
+(() => {
+  "use strict";
+  const $ = s => document.querySelector(s);
+  const KEY = 'math-fun-rafael-v1';
+  const NAME = 'רפאל';
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = a => a[rnd(0, a.length - 1)];
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const ltr = t => `<span class="ltr">${t}</span>`;
+  const pair = (x, y) => ltr(`(${x}, ${y})`);
+
+  // ---------- saved progress ----------
+  let save = {};
+  try { save = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const stars = u => save[u] || 0;
+  const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch {} };
+
+  // ---------- sound + confetti ----------
+  let actx = null, muted = false;
+  function tone(f, d = .12, type = 'triangle', vol = .07, when = 0){
+    if (muted) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime + when, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02);
+    } catch {}
+  }
+  const sfx = {good:() => { tone(660); tone(990, .18, 'triangle', .07, .1); }, soft:() => tone(300, .2, 'sine', .05),
+    win:() => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .25, 'triangle', .08, i * .13))};
+  $('#mute').addEventListener('click', () => { muted = !muted; $('#mute').textContent = muted ? '🔇 צלילים' : '🔊 צלילים'; });
+  function confetti(count = 140, ms = 3500){
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cv = $('#confetti'), ctx = cv.getContext('2d'), W = cv.width = innerWidth, H = cv.height = innerHeight, cols = ['#ffb62e', '#1fa463', '#2f6fe0', '#e2603f', '#7a4fd6', '#14a3a3'];
+    const ps = Array.from({length:count}, () => ({x:Math.random() * W, y:-20 - Math.random() * H * .4, r:5 + Math.random() * 7, vy:2.2 + Math.random() * 3.5, vx:-1.5 + Math.random() * 3, c:pick(cols), a:Math.random() * 6}));
+    const t0 = performance.now();
+    (function frame(t){
+      ctx.clearRect(0, 0, W, H);
+      ps.forEach(p => { p.y += p.vy; p.x += p.vx + Math.sin(t / 300 + p.a); ctx.fillStyle = p.c; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r, p.r * Math.abs(Math.cos(t / 200 + p.a)) + 1, 0, 0, Math.PI * 2); ctx.fill(); });
+      if (t - t0 < ms) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
+    })(t0);
+  }
+
+  // ---------- drawing ----------
+  const INK = '#1f2a44', PAPER = '#fffdf6';
+  const halo = `font-weight="700" fill="${INK}" stroke="${PAPER}" stroke-width="4" paint-order="stroke"`;
+  const T = (x, y, t, size, anchor = 'middle', extra = halo) => `<text x="${x}" y="${y}" font-size="${size}" text-anchor="${anchor}" font-family="Arial" ${extra}>${t}</text>`;
+
+  // number line. items: [{p: position in px, label: string|null, miss: bool}]
+  function axisSVG(items, tag){
+    const W = 600, H = 96, y = 46;
+    let s = `<rect width="${W}" height="${H}" rx="14" fill="${PAPER}"/>`;
+    if (tag) s += T(26, 24, tag, 20, 'middle', `font-weight="800" fill="#7a4fd6"`);
+    s += `<line x1="24" y1="${y}" x2="${W - 26}" y2="${y}" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><path d="M${W - 14} ${y} l-14 -8 v16z" fill="${INK}"/>`;
+    for (const it of items) {
+      s += `<line x1="${it.p}" y1="${y - 10}" x2="${it.p}" y2="${y + 10}" stroke="${INK}" stroke-width="3.5"/>`;
+      s += it.miss ? `<circle cx="${it.p}" cy="${y + 33}" r="15" fill="#ffb62e" stroke="${INK}" stroke-width="2"/>` + T(it.p, y + 40, '?', 21, 'middle', `font-weight="800" fill="${INK}"`)
+                   : T(it.p, y + 38, it.label, 20);
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" direction="ltr" role="img" aria-label="ציר מספרים">${s}</svg>`;
+  }
+  const evenAxis = (labels, missing = [], tag) => { const n = labels.length, step = 480 / (n - 1);
+    return axisSVG(labels.map((l, i) => ({p:50 + i * step, label:String(l), miss:missing.includes(i)})), tag); };
+
+  const U = 40;
+  const sx = x => x * U, sy = y => -y * U;
+  // grid with layers: pt {x,y,color,text,pos,ping}, guide {x,y}, route {x,y}, miss {x,y}
+  function gridSVG(xmax, ymax, layers = [], small){
+    let s = `<rect x="${-U * .8}" y="${-(ymax + .9) * U}" width="${(xmax + 1.7) * U}" height="${(ymax + 1.8) * U}" rx="14" fill="${PAPER}"/>`;
+    for (let x = 0; x <= xmax; x++) s += `<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${sy(ymax)}" stroke="#eadfc4"/>`;
+    for (let y = 0; y <= ymax; y++) s += `<line x1="0" y1="${sy(y)}" x2="${sx(xmax)}" y2="${sy(y)}" stroke="#eadfc4"/>`;
+    s += `<line x1="0" y1="0" x2="${sx(xmax + .5)}" y2="0" stroke="${INK}" stroke-width="3.5"/><line x1="0" y1="0" x2="0" y2="${sy(ymax + .5)}" stroke="${INK}" stroke-width="3.5"/>`;
+    s += `<path d="M${sx(xmax + .85)} 0 l-13 -7 v14z M0 ${sy(ymax + .85)} l-7 13 h14z" fill="${INK}"/>`;
+    s += T(sx(xmax + .8), -12, 'x', 22, 'middle', `font-style="italic" font-weight="700" fill="${INK}"`) + T(18, sy(ymax + .75), 'y', 22, 'middle', `font-style="italic" font-weight="700" fill="${INK}"`);
+    for (let x = 0; x <= xmax; x++) s += T(sx(x), 22, x, 16);
+    for (let y = 1; y <= ymax; y++) s += T(-10, sy(y) + 5, y, 16, 'end');
+    const order = {route:0, guide:1, pt:2, miss:3};
+    for (const L of layers.slice().sort((a, b) => order[a.t] - order[b.t])) {
+      if (L.t === 'guide') s += `<path d="M${sx(L.x)} 0 V${sy(L.y)} H0" fill="none" stroke="#e2603f" stroke-width="3" stroke-dasharray="7 6"/>`;
+      else if (L.t === 'route') s += `<path d="M0 0 H${sx(L.x)} V${sy(L.y)}" fill="none" stroke="#14a3a3" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>` +
+        (L.x ? T(sx(L.x) / 2, -14, `${L.x} ימינה`, 17, 'middle', `font-weight="800" fill="#0c7878" stroke="${PAPER}" stroke-width="4" paint-order="stroke"`) : '') +
+        (L.y ? T(sx(L.x) + (L.x < xmax - 2 ? 12 : -12), sy(L.y / 2) + 6, `${L.y} למעלה`, 17, L.x < xmax - 2 ? 'start' : 'end', `font-weight="800" fill="#0c7878" stroke="${PAPER}" stroke-width="4" paint-order="stroke"`) : '');
+      else if (L.t === 'miss') s += T(sx(L.x), sy(L.y) + 9, '✖', 26, 'middle', `fill="#e2603f"`);
+      else {
+        const c = L.color || '#2f6fe0';
+        if (L.ping) s += `<circle class="ping" cx="${sx(L.x)}" cy="${sy(L.y)}" r="14" fill="none" stroke="${c}" stroke-width="4"/>`;
+        s += `<circle cx="${sx(L.x)}" cy="${sy(L.y)}" r="9" fill="${c}" stroke="#fff" stroke-width="3"/>`;
+        if (L.text) { const p = {up:[sx(L.x), sy(L.y) - 17, 'middle'], down:[sx(L.x), sy(L.y) + 32, 'middle'], left:[sx(L.x) - 15, sy(L.y) + 6, 'end'], right:[sx(L.x) + 15, sy(L.y) + 6, 'start']}[L.pos || 'up']; s += T(p[0], p[1], L.text, 20, p[2]); }
+      }
+    }
+    return `<svg viewBox="${-U * .8} ${-(ymax + .9) * U} ${(xmax + 1.7) * U} ${(ymax + 1.8) * U}" direction="ltr" role="img" aria-label="מערכת צירים"${small ? ' style="max-width:360px;margin:auto"' : ''}>${s}</svg>`;
+  }
+  const P = (x, y, o = {}) => ({t:'pt', x, y, ...o});
+  const st = n => n === 1 ? 'צעד אחד' : n + ' צעדים';
+  const vst = n => n === 1 ? 'וצעד אחד' : 'ו־' + n + ' צעדים';
+  const lab = (x, y) => `(${x}, ${y})`;
+
+  // ---------- units ----------
+  function mkChoice(opts, answer){ return {opts, answer}; }
+  function ptChoices(x, y, extra = []){
+    const m = new Map([[x + ',' + y, [x, y]]]);
+    const cands = [...extra, [y, x], [x + 1, y], [x, y + 1], [x - 1, y], [x, Math.max(0, y - 1)]];
+    for (const c of cands) { if (m.size >= 4) break; if (c[0] >= 0 && c[1] >= 0) m.set(c.join(), c); }
+    for (let k = 1; m.size < 4; k++) m.set([x + k, y + k].join(), [x + k, y + k]);
+    return {opts:shuffle([...m.values()]).map(c => ({v:c.join(), label:ltr(lab(c[0], c[1]))})), answer:x + ',' + y};
+  }
+  const readQ = (x, y, o) => ({kind:'choose', xmax:9, ymax:7, title:'מה שיעורי הנקודה הכתומה?', sub:o.sub,
+    layers:[...(o.guides ? [{t:'guide', x, y}] : []), P(x, y, {color:'#e8820c', ping:true})],
+    after:[{t:'guide', x, y}, P(x, y, {color:'#1fa463', text:lab(x, y), pos:'up'})], ...ptChoices(x, y, o.extra || []),
+    hint:`מתחילים בראשית. כמה צעדים ימינה? ${x}. כמה צעדים למעלה? ${y}. כותבים קודם ימינה, אחר כך למעלה.`,
+    why:`${st(x)} ימינה ${vst(y)} למעלה, לכן ${pair(x, y)}.`});
+  const markQ = (x, y, title, why, hint) => ({kind:'click', xmax:9, ymax:7, title, sub:'לחץ על המקום הנכון במפה.', layers:[], x, y,
+    after:[{t:'route', x, y}, P(x, y, {color:'#1fa463', text:lab(x, y), pos:'up'})], hint, why});
+
+  const UNITS = [
+    {id:1, ico:'📏', color:'#7a4fd6', title:'הציר התקני', short:'ציר שאפשר לסמוך עליו',
+     story:`כדי שכולם יקראו מפה באותה צורה, צריך ציר מסודר. ציר תקני הוא כמו סרגל טוב: הוא מתחיל מ־0, המספרים עולים לפי הסדר, והמרווח בין כל שתי שנתות הוא שווה.`,
+     rule:'ציר תקני = מתחיל מ־0 · המספרים עולים לפי הסדר · כל הקפיצות שוות.',
+     mini:() => gridSVG(4, 3, [P(0, 0, {text:'(0, 0)', pos:'up', color:'#7a4fd6'})], true),
+     miniText:`מערכת צירים בנויה משני צירים תקניים שנפגשים בנקודה ${ltr('(0, 0)')}, הראשית. ציר x שוכב, וציר y עומד.`,
+     examples:[
+       {title:'דוגמה 1: ציר תקני ✔', svg:() => evenAxis([0, 5, 10, 15, 20]), text:'מתחילים ב־0. בכל קפיצה מוסיפים 5, והמרווחים שווים. זה ציר תקני.'},
+       {title:'דוגמה 2: ציר לא תקני ✘', no:true, svg:() => evenAxis([0, 10, 20, 40, 50]), text:'קפצנו 10, אחר כך 10, ואז 20. הקפיצות לא שוות, ולכן זה לא ציר תקני.'}],
+     build:() => [
+       {kind:'choose', title:'איזה ציר תקני?', sub:'בדוק אם הכול מסודר.', vis:() => axisSVG([0, 1, 2, 3, 4].map((v, i) => ({p:50 + i * 120, label:String(v)})), 'ציר א') + axisSVG([0, 1, 2, 3, 4].map((v, i) => ({p:[50, 110, 230, 250, 530][i], label:String(v)})), 'ציר ב'),
+        opts:[{v:'a', label:'ציר א'}, {v:'b', label:'ציר ב'}], answer:'a', hint:'הסתכל על המרווחים בין השנתות. באיזה ציר הם שווים?', why:'בציר א כל המרווחים שווים. בציר ב יש מרווחים קטנים וגדולים, ולכן הוא לא תקני.'},
+       {kind:'choose', title:'האם הציר תקני?', sub:'', vis:() => evenAxis([0, 2, 4, 6, 8, 10]),
+        opts:[{v:'y', label:'כן, תקני'}, {v:'n', label:'לא, לא תקני'}], answer:'y', hint:'מתחילים ב־0? המספרים עולים? כל קפיצה גדלה באותו מספר?', why:'הציר מתחיל ב־0, וכל קפיצה היא 2. הכול מסודר, ולכן הוא תקני.'},
+       {kind:'choose', title:'האם הציר תקני?', sub:'', vis:() => evenAxis([0, 10, 20, 40, 50]),
+        opts:[{v:'y', label:'כן, תקני'}, {v:'g', label:'לא, הקפיצות לא שוות'}, {v:'o', label:'לא, אין סדר עולה'}], answer:'g', hint:'חשב את הקפיצות: מ־0 ל־10, מ־10 ל־20, מ־20 ל־40...', why:'הקפיצות הן 10, 10, 20, 10. אחת מהן שונה, ולכן המרווחים לא שווים.'},
+       {kind:'choose', title:'איזה מספר חסר בציר?', sub:'הקפיצות שוות.', vis:() => evenAxis([0, 5, '', 15, 20], [2]),
+        opts:shuffle(['10', '12', '8', '7']).map(v => ({v, label:ltr(v)})), answer:'10', hint:'מ־0 ל־5 קפצנו 5. כמה קופצים עוד פעם?', why:'בכל קפיצה מוסיפים 5: 0, 5, 10, 15, 20. המספר החסר הוא 10.'},
+       {kind:'choose', title:'אילו שני מספרים חסרים בציר?', sub:'הקפיצות שוות.', vis:() => evenAxis([0, 3, '', 9, '', 15], [2, 4]),
+        opts:shuffle([['6', '12'], ['5', '10'], ['6', '11'], ['4', '12']]).map(p => ({v:p.join(), label:ltr(p.join(' , '))})), answer:'6,12', hint:'מ־0 ל־3 הקפיצה היא 3. המשך להוסיף 3 כל פעם.', why:'בכל קפיצה מוסיפים 3: 0, 3, 6, 9, 12, 15. החסרים הם 6 ו־12.'}]},
+
+    {id:2, ico:'🔎', color:'#2f6fe0', title:'קוראים נקודות', short:'מה השיעורים של הנקודה?',
+     story:`את מערכת הצירים המציא רנה דקארט. הסיפור מספר שראה עכביש על התקרה, ורצה לתאר במדויק איפה העכביש נמצא. כך נולד הרעיון: לכל נקודה יש כתובת של שני מספרים.`,
+     rule:'הכתובת של נקודה: (x, y). קודם כמה צעדים ימינה (x), ואחר כך כמה צעדים למעלה (y).',
+     examples:[
+       {title:'דוגמה 1: הנקודה A', svg:() => gridSVG(6, 5, [P(3, 4, {color:'#2f6fe0', text:'A', pos:'up'}), {t:'guide', x:3, y:4}], true), text:'מורידים אנך לציר x ומקבלים 3. מורידים אנך לציר y ומקבלים 4. הכתובת של A היא (3, 4).'},
+       {title:'דוגמה 2: חשוב הסדר', svg:() => gridSVG(6, 5, [P(5, 2, {color:'#2f6fe0', text:'B', pos:'up'}), {t:'guide', x:5, y:2}], true), text:'B נמצאת 5 ימינה ו־2 למעלה, לכן היא (5, 2) ולא (2, 5). הסדר משנה, כי המספר הראשון הוא תמיד x.'}],
+     build:() => {
+       const a = rnd(2, 4), b = rnd(1, 3), c = rnd(4, 6), d = rnd(2, 4), e = rnd(6, 8), f = rnd(2, 5);
+       let A, B, C, ask; do { A = [rnd(1, 3), rnd(3, 5)]; B = [rnd(4, 6), rnd(1, 4)]; C = [rnd(7, 8), rnd(3, 6)]; ask = pick([0, 1, 2]); } while (A[0] === A[1]);
+       const nm = ['A', 'B', 'C'], pts = [A, B, C], T0 = pts[ask];
+       const k = rnd(2, 6), onx = Math.random() < .5, ax = onx ? [k, 0] : [0, k];
+       return [
+        readQ(a, b, {guides:true, sub:'יש קווים שעוזרים לך לקרוא את המספרים.'}),
+        readQ(c, d, {guides:true, sub:'שים לב: קודם x, אחר כך y.', extra:[[d, c]]}),
+        readQ(e, f, {guides:false, sub:'עכשיו בלי קווי עזר. סופרים צעדים מהראשית.', extra:[[f, e]]}),
+        {kind:'choose', xmax:9, ymax:7, title:`איזו נקודה נמצאת ב־${pair(T0[0], T0[1])}?`, sub:'בחר את האות.', layers:pts.map((p, i) => P(p[0], p[1], {color:'#2f6fe0', text:nm[i], pos:'up'})),
+         after:[{t:'guide', x:T0[0], y:T0[1]}, ...pts.map((p, i) => P(p[0], p[1], {color:i === ask ? '#1fa463' : '#2f6fe0', text:nm[i], pos:'up'}))],
+         opts:nm.map(n => ({v:n, label:n})), answer:nm[ask], hint:`מתחילים בראשית: ${T0[0]} ימינה, ${T0[1]} למעלה. איפה מגיעים?`, why:`${T0[0]} ימינה ו־${T0[1]} למעלה, זו הנקודה ${nm[ask]}.`},
+        {kind:'choose', xmax:9, ymax:7, title:'מה שיעורי הנקודה הכתומה?', sub:'הנקודה נמצאת על אחד הצירים.', layers:[P(ax[0], ax[1], {color:'#e8820c', ping:true})],
+         after:[P(ax[0], ax[1], {color:'#1fa463', text:lab(ax[0], ax[1]), pos:onx ? 'up' : 'right'})],
+         ...ptChoices(ax[0], ax[1], [[ax[1], ax[0]]]), hint:onx ? `הנקודה על ציר x, לכן היא לא עלתה למעלה בכלל: y = 0.` : `הנקודה על ציר y, לכן היא לא זזה ימינה בכלל: x = 0.`,
+         why:onx ? `${st(k)} ימינה ו־0 למעלה: ${pair(k, 0)}. על ציר x שיעור y הוא 0.` : `0 ימינה ו־${k} למעלה: ${pair(0, k)}. על ציר y שיעור x הוא 0.`}];
+     }},
+
+    {id:3, ico:'🗺️', color:'#14a3a3', title:'מסמנים נקודות', short:'מצא את האוצר במפה',
+     story:`בואו נשחק בציידי אוצרות! על מפת האוצר כתוב רק זוג מספרים. מי שיודע לסמן נקודה במערכת צירים מוצא את האוצר.`,
+     rule:'מסמנים נקודה (x, y): מתחילים בראשית, הולכים x צעדים ימינה, ואחר כך y צעדים למעלה.',
+     examples:[
+       {title:'דוגמה 1: מסמנים (2, 5)', svg:() => gridSVG(6, 6, [{t:'route', x:2, y:5}, P(2, 5, {color:'#14a3a3', text:'(2, 5)', pos:'right'})], true), text:'מתחילים בראשית, הולכים 2 ימינה, ואז 5 למעלה. שם מניחים את הנקודה.'},
+       {title:'דוגמה 2: נקודה על הציר (4, 0)', svg:() => gridSVG(6, 6, [{t:'route', x:4, y:0}, P(4, 0, {color:'#14a3a3', text:'(4, 0)', pos:'up'})], true), text:'הולכים 4 ימינה ולא עולים בכלל, כי y הוא 0. הנקודה נשארת על ציר x.'}],
+     build:() => {
+       let x1 = rnd(1, 4), y1 = rnd(1, 4), x2 = rnd(2, 5), y2 = rnd(2, 5), x3 = rnd(5, 8), y3 = rnd(3, 6);
+       if (x1 === y1) y1 = (y1 % 4) + 1; if (x2 === y2) y2 = (y2 % 4) + 2;
+       const onx = Math.random() < .5, k = rnd(3, 7), ax = onx ? [k, 0] : [0, Math.min(k, 6)];
+       const w = rnd(2, 5);
+       return [
+        markQ(x1, y1, `סמן את הנקודה ${pair(x1, y1)}`, `${st(x1)} ימינה ${vst(y1)} למעלה.`, `מתחילים בראשית (0, 0): ${st(x1)} ימינה, ואחר כך ${st(y1)} למעלה.`),
+        markQ(x2, y2, `סמן את הנקודה ${pair(x2, y2)}`, `${st(x2)} ימינה ${vst(y2)} למעלה.`, `קודם ימינה ${x2}, ואחר כך למעלה ${y2}.`),
+        markQ(x3, y3, `סמן את הנקודה ${pair(x3, y3)}`, `${st(x3)} ימינה ${vst(y3)} למעלה.`, `ספור ${st(x3)} על ציר x, ומשם עלה ${st(y3)}.`),
+        markQ(ax[0], ax[1], `סמן את הנקודה ${pair(ax[0], ax[1])}`, onx ? `${st(ax[0])} ימינה, ואפס למעלה. הנקודה על ציר x.` : `אפס צעדים ימינה, ו־${ax[1]} למעלה. הנקודה על ציר y.`,
+          onx ? `y הוא 0, לכן לא עולים. הנקודה על ציר x.` : `x הוא 0, לכן לא זזים ימינה. הנקודה על ציר y.`),
+        markQ(w, w + 2, `סמן נקודה ששיעור ה־x שלה ${w}, ושיעור ה־y שלה גדול ב־2 משיעור ה־x.`, `שיעור y הוא ${w} + 2 = ${w + 2}, לכן הנקודה היא ${pair(w, w + 2)}.`, `קודם חשב: ${w} + 2 = ?. זה שיעור y. אחר כך סמן.`)];
+     }}
+  ];
+
+  // ---------- screens ----------
+  const app = $('#app');
+  let cur = null;   // {u, i, qs, m, hinted, results:[stars], answered}
+  const totalStars = () => UNITS.reduce((s, u) => s + stars(u.id), 0);
+  const starTxt = n => '★'.repeat(n) + '☆'.repeat(Math.max(0, 15 - n)).slice(0, 0);
+  function updateTop(){ $('#tot').textContent = `⭐ ${totalStars()} מתוך ${UNITS.length * 15}`; }
+  const css = u => `style="--c:${u.color}"`;
+
+  function home(){
+    cur = null; updateTop(); window.scrollTo(0, 0);
+    app.innerHTML = `<div class="hero"><h1>מתמטיקה <em>בכיף</em> עם ${NAME}! 🚀</h1>
+      <p>שלוש הרפתקאות במערכת הצירים. בכל אחת מכינים, לומדים דוגמאות, ואז פותרים 5 אתגרים. אתה תצליח!</p></div>
+      <div class="units">${UNITS.map(u => `<button class="unit" ${css(u)} data-u="${u.id}" type="button"><span class="ico">${u.ico}</span><h2>יחידה ${u.id}: ${u.title}</h2><span>${u.short}</span>
+        <div class="bar" aria-hidden="true"><i style="width:${stars(u.id) / 15 * 100}%"></i></div>
+        <span class="stars">${'⭐'.repeat(Math.min(5, Math.ceil(stars(u.id) / 3)))}${stars(u.id) ? '' : '☆☆☆☆☆'}</span>
+        <span class="go">${stars(u.id) ? `${stars(u.id)} מתוך 15 כוכבים · לשחק שוב` : 'מתחילים ←'}</span></button>`).join('')}</div>`;
+    app.querySelectorAll('.unit').forEach(b => b.addEventListener('click', () => gate(+b.dataset.u)));
+  }
+
+  function gate(id){
+    const u = UNITS.find(x => x.id === id); window.scrollTo(0, 0);
+    app.innerHTML = `<div class="gate" ${css(u)}>
+      <div class="card"><span class="tag">יחידה ${u.id}</span><h1>${u.ico} ${u.title}</h1>
+        <p>${u.story}</p>${u.mini ? `<div class="ex-grid"><div>${u.mini()}</div><p>${u.miniText}</p></div>` : ''}
+        <div class="rule">${u.rule}</div></div>
+      <div class="ex-grid">${u.examples.map(e => `<div class="ex ${e.no ? 'no' : ''}"><h3>${e.title}</h3>${e.svg()}<p style="margin:0">${e.text}</p></div>`).join('')}</div>
+      <div class="row"><button class="btn green" id="go" type="button">אני מוכן, מתחילים לתרגל! 💪</button><button class="btn ghost" id="back" type="button">חזרה לתפריט</button></div></div>`;
+    $('#go').addEventListener('click', () => start(id)); $('#back').addEventListener('click', home);
+  }
+
+  function start(id){
+    const u = UNITS.find(x => x.id === id);
+    cur = {u, i:0, qs:u.build(), results:[]}; question();
+  }
+
+  const PRAISE = ['כל הכבוד, ' + NAME + '! 🎉', 'מעולה! ⭐', 'בדיוק ככה! 👏', 'וואו, יפה מאוד! 🌟', NAME + ', אתה אלוף! 🏆', 'נכון מאוד! 💪', 'איזה יופי! 🎯'];
+  const RETRY = ['כמעט! נסה שוב, אתה קרוב 💪', 'לא נורא, נסה שוב 🙂', 'עוד ניסיון, אתה יכול! 🌈'];
+
+  function question(){
+    const q = cur.qs[cur.i], u = cur.u; cur.m = 0; cur.hinted = false; cur.done = false; window.scrollTo(0, 0);
+    const vis = q.vis ? q.vis() : gridSVG(q.xmax, q.ymax, q.layers);
+    const dots = cur.qs.map((_, k) => `<i class="${k < cur.i ? 'done' : k === cur.i ? 'now' : ''}"></i>`).join('');
+    app.innerHTML = `<div class="layout" ${css(u)}><div class="vis ${q.kind === 'click' ? 'clickable' : ''}" id="vis">${vis}</div>
+      <section class="panel"><div class="lvl">יחידה ${u.id} · ${u.title} · אתגר ${cur.i + 1} מתוך 5</div><div class="dots" aria-hidden="true">${dots}</div>
+        <h2>${q.title}</h2>${q.sub ? `<p class="sub">${q.sub}</p>` : ''}
+        ${q.kind === 'choose' ? `<div class="opts ${q.opts.length === 3 ? 'wide' : ''}">${q.opts.map(o => `<button class="opt" type="button" data-v="${o.v}">${o.label}</button>`).join('')}</div>` : ''}
+        <div id="fb" aria-live="polite"></div><div class="row" id="acts"><button class="btn ghost" id="hint" type="button">💡 רמז</button></div></section></div>`;
+    $('#hint').addEventListener('click', showHint);
+    if (q.kind === 'choose') app.querySelectorAll('.opt').forEach(b => b.addEventListener('click', () => choose(b)));
+    else $('#vis').addEventListener('click', onMap);
+  }
+
+  function showHint(){
+    const q = cur.qs[cur.i]; if (cur.done) return; cur.hinted = true;
+    $('#fb').innerHTML = `<div class="fb hint"><b>💡 רמז</b><br>${q.hint}</div>`;
+    if (q.kind === 'click') { $('#vis').innerHTML = gridSVG(q.xmax, q.ymax, [{t:'route', x:q.x, y:q.y}, ...(cur.miss || [])]); }
+  }
+
+  const earned = () => cur.m === 0 && !cur.hinted ? 3 : cur.m <= 1 ? 2 : 1;
+
+  function correct(){
+    const q = cur.qs[cur.i]; cur.done = true; const s = earned(); cur.results.push(s);
+    const msg = pick(PRAISE), streak = cur.results.filter(x => x === 3).length;
+    $('#vis').innerHTML = q.vis ? q.vis() : gridSVG(q.xmax, q.ymax, q.after);
+    $('#vis').classList.remove('clickable'); $('#vis').onclick = null;
+    $('#fb').innerHTML = `<div class="fb ok pop"><b>${msg}</b> ${'⭐'.repeat(s)}<br>${q.why}${streak >= 3 && s === 3 ? '<br><b>🔥 ' + streak + ' פתרונות מושלמים!</b>' : ''}</div>`;
+    $('#hint').remove(); sfx.good(); confetti(70, 1800); next();
+  }
+  function reveal(){
+    const q = cur.qs[cur.i]; cur.done = true; cur.results.push(1);
+    $('#vis').innerHTML = q.vis ? q.vis() : gridSVG(q.xmax, q.ymax, q.after);
+    $('#vis').classList.remove('clickable'); $('#vis').onclick = null;
+    app.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (o.dataset.v === q.answer) o.classList.add('right'); });
+    $('#fb').innerHTML = `<div class="fb hint"><b>זו התשובה, וממשיכים הלאה 🙂</b><br>${q.why}<br>בפעם הבאה זה יהיה קל יותר!</div>`;
+    $('#hint').remove(); next();
+  }
+  function next(){
+    const last = cur.i === 4, b = document.createElement('button'); b.type = 'button'; b.className = 'btn green'; b.textContent = last ? 'לסיכום ←' : 'לאתגר הבא ←';
+    b.addEventListener('click', () => { cur.i++; last ? finish() : question(); }, {once:true}); $('#acts').appendChild(b); b.focus({preventScroll:true}); b.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+
+  function choose(btn){
+    if (cur.done) return; const q = cur.qs[cur.i];
+    if (btn.dataset.v === q.answer) { btn.classList.add('right'); app.querySelectorAll('.opt').forEach(o => o.disabled = true); correct(); return; }
+    cur.m++; btn.classList.add('wrong'); btn.disabled = true; sfx.soft();
+    const left = [...app.querySelectorAll('.opt')].filter(o => !o.disabled);
+    if (left.length <= 1) { reveal(); return; }
+    $('#fb').innerHTML = `<div class="fb no"><b>${pick(RETRY)}</b>${cur.m >= 2 ? '<br>לחץ על "רמז" אם אתה רוצה עזרה.' : ''}</div>`;
+  }
+
+  function onMap(e){
+    if (cur.done) return; const q = cur.qs[cur.i], svg = $('#vis svg');
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    const x = Math.round(p.x / U) || 0, y = Math.round(-p.y / U) || 0;
+    if (x < 0 || x > q.xmax || y < 0 || y > q.ymax) return;
+    if (x === q.x && y === q.y) { correct(); return; }
+    cur.m++; sfx.soft(); cur.miss = [...(cur.miss || []), {t:'miss', x, y}]; if (cur.miss.length > 3) cur.miss.shift();
+    $('#vis').innerHTML = gridSVG(q.xmax, q.ymax, [...(cur.hinted ? [{t:'route', x:q.x, y:q.y}] : []), ...cur.miss]);
+    if (cur.m >= 3) { cur.miss = []; reveal(); return; }
+    $('#fb').innerHTML = `<div class="fb no"><b>${pick(RETRY)}</b><br>לחצת על ${pair(x, y)}. נסה שוב.</div>`;
+  }
+
+  function finish(){
+    const u = cur.u, total = cur.results.reduce((a, b) => a + b, 0), best = Math.max(total, stars(u.id));
+    save[u.id] = best; persist(); updateTop(); window.scrollTo(0, 0);
+    const msg = total >= 13 ? `מושלם, ${NAME}! אתה מומחה! 🏆` : total >= 9 ? `כל הכבוד, ${NAME}! עבודה מצוינת! 🌟` : `יפה מאוד, ${NAME}! עשית את זה עד הסוף! 💪`;
+    const nextU = UNITS.find(x => x.id === u.id + 1);
+    app.innerHTML = `<div class="card end" ${css(u)}><span class="tag">יחידה ${u.id} הושלמה</span><h1 style="font-size:2.4rem">${msg}</h1>
+      <div class="big">${'⭐'.repeat(Math.ceil(total / 3))}</div><p style="font-size:1.4rem;margin:0">קיבלת <b>${total}</b> כוכבים מתוך 15</p>
+      <p class="sub">${cur.results.filter(x => x === 3).length} אתגרים פתרת בניסיון הראשון, בלי רמז.</p>
+      <div class="row" style="justify-content:center" id="fin"></div></div>`;
+    const add = (t, f, c = 'btn') => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.addEventListener('click', f); $('#fin').appendChild(b); return b; };
+    if (nextU) add(`ליחידה ${nextU.id}: ${nextU.title} ←`, () => gate(nextU.id), 'btn green');
+    add('לשחק שוב ביחידה', () => start(u.id), 'btn'); add('חזרה לתפריט', home, 'btn ghost');
+    sfx.win(); confetti(220, 5000);
+  }
+
+  $('#reset').addEventListener('click', () => { if (confirm('למחוק את כל הכוכבים ולהתחיל מחדש?')) { save = {}; persist(); home(); } });
+  home();
+})();
+</script>
+</body>
+</html>
