@@ -49,6 +49,14 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .tag{display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 14px;font-size:.95rem;font-weight:800;width:fit-content}
 .rule{background:#fff3cf;border:2px dashed var(--sun);border-radius:16px;padding:12px 16px;font-weight:700}
 svg{display:block;width:100%;height:auto}
+.gloss{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.gl{background:#fff8e0;border:2px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:4px;align-content:start}
+.gl b{font-family:var(--f-display);font-size:1.25rem;color:var(--c)}
+.gl span{font-size:1rem;color:var(--muted)}
+.gv{font-size:2rem;line-height:1.2}
+.gv svg{border-radius:10px}
+.chk{margin:12px 0}.cr{margin-top:8px}
+.nx{font-size:1rem;padding:9px 16px}
 /* play */
 .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
 .vis{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:10px}
@@ -153,6 +161,7 @@ svg{display:block;width:100%;height:auto}
   const evenAxis = (labels, missing = [], tag) => { const n = labels.length, step = 480 / (n - 1);
     return axisSVG(labels.map((l, i) => ({p:50 + i * step, label:String(l), miss:missing.includes(i)})), tag); };
 
+  const pAxis = (labels, k) => axisSVG(labels.slice(0, k).map((l, i) => ({p:50 + i * 480 / (labels.length - 1), label:String(l)})));
   const U = 40;
   const sx = x => x * U, sy = y => -y * U;
   // grid with layers: pt {x,y,color,text,pos,ping}, guide {x,y}, route {x,y}, miss {x,y}
@@ -165,12 +174,14 @@ svg{display:block;width:100%;height:auto}
     s += T(sx(xmax + .8), -12, 'x', 22, 'middle', `font-style="italic" font-weight="700" fill="${INK}"`) + T(18, sy(ymax + .75), 'y', 22, 'middle', `font-style="italic" font-weight="700" fill="${INK}"`);
     for (let x = 0; x <= xmax; x++) s += T(sx(x), 22, x, 16);
     for (let y = 1; y <= ymax; y++) s += T(-10, sy(y) + 5, y, 16, 'end');
-    const order = {route:0, guide:1, pt:2, miss:3};
+    const order = {route:0, guide:1, vline:1, hline:1, pt:2, miss:3};
     for (const L of layers.slice().sort((a, b) => order[a.t] - order[b.t])) {
       if (L.t === 'guide') s += `<path d="M${sx(L.x)} 0 V${sy(L.y)} H0" fill="none" stroke="#e2603f" stroke-width="3" stroke-dasharray="7 6"/>`;
       else if (L.t === 'route') s += `<path d="M0 0 H${sx(L.x)} V${sy(L.y)}" fill="none" stroke="#14a3a3" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>` +
         (L.x ? T(sx(L.x) / 2, -14, `${L.x} ימינה`, 17, 'middle', `font-weight="800" fill="#0c7878" stroke="${PAPER}" stroke-width="4" paint-order="stroke"`) : '') +
         (L.y ? T(sx(L.x) + (L.x < xmax - 2 ? 12 : -12), sy(L.y / 2) + 6, `${L.y} למעלה`, 17, L.x < xmax - 2 ? 'start' : 'end', `font-weight="800" fill="#0c7878" stroke="${PAPER}" stroke-width="4" paint-order="stroke"`) : '');
+      else if (L.t === 'vline') s += `<path d="M${sx(L.x)} ${sy(L.y)} V0" fill="none" stroke="#e2603f" stroke-width="3.5" stroke-dasharray="7 6"/><circle cx="${sx(L.x)}" cy="0" r="7" fill="#e2603f"/>`;
+      else if (L.t === 'hline') s += `<path d="M${sx(L.x)} ${sy(L.y)} H0" fill="none" stroke="#2f6fe0" stroke-width="3.5" stroke-dasharray="7 6"/><circle cx="0" cy="${sy(L.y)}" r="7" fill="#2f6fe0"/>`;
       else if (L.t === 'miss') s += T(sx(L.x), sy(L.y) + 9, '✖', 26, 'middle', `fill="#e2603f"`);
       else {
         const c = L.color || '#2f6fe0';
@@ -209,9 +220,25 @@ svg{display:block;width:100%;height:auto}
      rule:'ציר תקני = מתחיל מ־0 · המספרים עולים לפי הסדר · כל הקפיצות שוות.',
      mini:() => gridSVG(4, 3, [P(0, 0, {text:'(0, 0)', pos:'up', color:'#7a4fd6'})], true),
      miniText:`מערכת צירים בנויה משני צירים תקניים שנפגשים בנקודה ${ltr('(0, 0)')}, הראשית. ציר x שוכב, וציר y עומד.`,
+     gloss:[
+       {w:'ציר', d:'קו ישר שיש עליו מספרים.', v:() => evenAxis([0, 1, 2, 3])},
+       {w:'שנת', d:'הקו הקטן שמסמן מספר על הציר.', v:() => evenAxis([4, 5, 6])},
+       {w:'קפיצה', d:'כמה המספר גדל מסימן אחד לסימן הבא.', v:() => evenAxis([0, 2, 4, 6])},
+       {w:'תקני', d:'מסודר לפי הכללים, כך שכולם מבינים אותו באותה צורה.', e:'✅'}],
      examples:[
-       {title:'דוגמה 1: ציר תקני ✔', svg:() => evenAxis([0, 5, 10, 15, 20]), text:'מתחילים ב־0. בכל קפיצה מוסיפים 5, והמרווחים שווים. זה ציר תקני.'},
-       {title:'דוגמה 2: ציר לא תקני ✘', no:true, svg:() => evenAxis([0, 10, 20, 40, 50]), text:'קפצנו 10, אחר כך 10, ואז 20. הקפיצות לא שוות, ולכן זה לא ציר תקני.'}],
+       {title:'דוגמה 1: ציר תקני ✔', steps:[
+         {svg:() => pAxis([0, 5, 10, 15, 20], 1), text:'מתחילים ב־0.'},
+         {svg:() => pAxis([0, 5, 10, 15, 20], 2), text:'קפיצה ראשונה: מ־0 ל־5. הוספנו 5.'},
+         {svg:() => pAxis([0, 5, 10, 15, 20], 3), text:'קפיצה שנייה: מ־5 ל־10. שוב הוספנו 5.'},
+         {svg:() => pAxis([0, 5, 10, 15, 20], 4), text:'קפיצה שלישית: מ־10 ל־15. שוב 5.'},
+         {svg:() => pAxis([0, 5, 10, 15, 20], 5), text:'כל הקפיצות הן 5, כלומר שוות. לכן זה ציר תקני ✔'}]},
+       {title:'דוגמה 2: ציר לא תקני ✘', no:true, steps:[
+         {svg:() => pAxis([0, 10, 20, 40, 50], 1), text:'מתחילים ב־0.'},
+         {svg:() => pAxis([0, 10, 20, 40, 50], 2), text:'קפיצה ראשונה: מ־0 ל־10. הוספנו 10.'},
+         {svg:() => pAxis([0, 10, 20, 40, 50], 3), text:'קפיצה שנייה: מ־10 ל־20. שוב 10.'},
+         {svg:() => pAxis([0, 10, 20, 40, 50], 4), text:'מ־20 ל־40 הוספנו 20! זו קפיצה אחרת.'},
+         {svg:() => pAxis([0, 10, 20, 40, 50], 5), text:'הקפיצות לא שוות, ולכן זה לא ציר תקני ✘'}]}],
+     checks:[{q:'מאיפה ציר תקני מתחיל?', opts:['מ־0', 'מ־1', 'מכל מספר'], answer:0, say:'נכון! ציר תקני מתחיל ב־0.'}],
      build:() => [
        {kind:'choose', title:'איזה ציר תקני?', sub:'בדוק אם הכול מסודר.', vis:() => axisSVG([0, 1, 2, 3, 4].map((v, i) => ({p:50 + i * 120, label:String(v)})), 'ציר א') + axisSVG([0, 1, 2, 3, 4].map((v, i) => ({p:[50, 110, 230, 250, 530][i], label:String(v)})), 'ציר ב'),
         opts:[{v:'a', label:'ציר א'}, {v:'b', label:'ציר ב'}], answer:'a', hint:'הסתכל על המרווחים בין השנתות. באיזה ציר הם שווים?', why:'בציר א כל המרווחים שווים. בציר ב יש מרווחים קטנים וגדולים, ולכן הוא לא תקני.'},
@@ -227,9 +254,25 @@ svg{display:block;width:100%;height:auto}
     {id:2, ico:'🔎', color:'#2f6fe0', title:'קוראים נקודות', short:'מה השיעורים של הנקודה?',
      story:`את מערכת הצירים המציא רנה דקארט. הסיפור מספר שראה עכביש על התקרה, ורצה לתאר במדויק איפה העכביש נמצא. כך נולד הרעיון: לכל נקודה יש כתובת של שני מספרים.`,
      rule:'הכתובת של נקודה: (x, y). קודם כמה צעדים ימינה (x), ואחר כך כמה צעדים למעלה (y).',
+     gloss:[
+       {w:'ציר x', d:'הציר ששוכב, כמו קו האופק.', e:'↔️'},
+       {w:'ציר y', d:'הציר שעומד, כמו עמוד.', e:'↕️'},
+       {w:'ראשית', d:`הנקודה ${ltr('(0, 0)')}, שבה שני הצירים נפגשים. משם מתחילים לספור.`, e:'📍'},
+       {w:'כתובת של נקודה', d:`${ltr('(x, y)')}: המספר x הוא כמה צעדים ימינה, והמספר y הוא כמה צעדים למעלה.`, e:'🏠'},
+       {w:'קו ישר אל הציר', d:'קו ישר שיורד או הולך עד הציר, בלי לעקם.', e:'📏'}],
      examples:[
-       {title:'דוגמה 1: הנקודה A', svg:() => gridSVG(6, 5, [P(3, 4, {color:'#2f6fe0', text:'A', pos:'up'}), {t:'guide', x:3, y:4}], true), text:'מורידים אנך לציר x ומקבלים 3. מורידים אנך לציר y ומקבלים 4. הכתובת של A היא (3, 4).'},
-       {title:'דוגמה 2: חשוב הסדר', svg:() => gridSVG(6, 5, [P(5, 2, {color:'#2f6fe0', text:'B', pos:'up'}), {t:'guide', x:5, y:2}], true), text:'B נמצאת 5 ימינה ו־2 למעלה, לכן היא (5, 2) ולא (2, 5). הסדר משנה, כי המספר הראשון הוא תמיד x.'}],
+       {title:'דוגמה 1: הנקודה A', steps:[
+         {svg:() => gridSVG(6, 5, [P(3, 4, {color:'#2f6fe0', text:'A', pos:'up'})], true), text:'זו הנקודה A. נגלה מה הכתובת שלה.'},
+         {svg:() => gridSVG(6, 5, [P(3, 4, {color:'#2f6fe0', text:'A', pos:'up'}), {t:'vline', x:3, y:4}], true), text:'מורידים קו ישר מ־A למטה עד ציר x. הוא נוחת על 3. זה x.'},
+         {svg:() => gridSVG(6, 5, [P(3, 4, {color:'#2f6fe0', text:'A', pos:'up'}), {t:'vline', x:3, y:4}, {t:'hline', x:3, y:4}], true), text:'עכשיו קו ישר מ־A שמאלה עד ציר y. הוא נוחת על 4. זה y.'},
+         {svg:() => gridSVG(6, 5, [P(3, 4, {color:'#1fa463', text:'A', pos:'up'}), {t:'guide', x:3, y:4}], true), text:`הכתובת של A היא ${ltr('(3, 4)')}. קודם x ואחר כך y.`}]},
+       {title:'דוגמה 2: חשוב הסדר', steps:[
+         {svg:() => gridSVG(6, 5, [P(5, 2, {color:'#2f6fe0', text:'B', pos:'up'})], true), text:'זו הנקודה B. מתחילים בראשית וסופרים צעדים.'},
+         {svg:() => gridSVG(6, 5, [{t:'route', x:5, y:0}, P(5, 2, {color:'#2f6fe0', text:'B', pos:'up'})], true), text:'קודם 5 צעדים ימינה.'},
+         {svg:() => gridSVG(6, 5, [{t:'route', x:5, y:2}, P(5, 2, {color:'#2f6fe0', text:'B', pos:'up'})], true), text:'ואחר כך 2 צעדים למעלה. הגענו ל־B.'},
+         {svg:() => gridSVG(6, 5, [{t:'route', x:5, y:2}, P(5, 2, {color:'#1fa463', text:'B', pos:'up'}), {t:'miss', x:2, y:5}], true), text:`הכתובת של B היא ${ltr('(5, 2)')} ולא ${ltr('(2, 5)')}. המספר הראשון הוא תמיד x.`}]}],
+     checks:[{q:'איזה ציר שוכב?', opts:['ציר x', 'ציר y'], answer:0, say:'נכון! ציר x שוכב, וציר y עומד.'},
+             {q:`בכתובת ${ltr('(x, y)')}, איזה מספר כותבים קודם?`, opts:['את x, הצעדים ימינה', 'את y, הצעדים למעלה'], answer:0, say:'נכון! קודם x (ימינה), אחר כך y (למעלה).'}],
      build:() => {
        const a = rnd(2, 4), b = rnd(1, 3), c = rnd(4, 6), d = rnd(2, 4), e = rnd(6, 8), f = rnd(2, 5);
        let A, B, C, ask; do { A = [rnd(1, 3), rnd(3, 5)]; B = [rnd(4, 6), rnd(1, 4)]; C = [rnd(7, 8), rnd(3, 6)]; ask = pick([0, 1, 2]); } while (A[0] === A[1]);
@@ -251,9 +294,22 @@ svg{display:block;width:100%;height:auto}
     {id:3, ico:'🗺️', color:'#14a3a3', title:'מסמנים נקודות', short:'מצא את האוצר במפה',
      story:`בואו נשחק בציידי אוצרות! על מפת האוצר כתוב רק זוג מספרים. מי שיודע לסמן נקודה במערכת צירים מוצא את האוצר.`,
      rule:'מסמנים נקודה (x, y): מתחילים בראשית, הולכים x צעדים ימינה, ואחר כך y צעדים למעלה.',
+     gloss:[
+       {w:'ראשית', d:`הנקודה ${ltr('(0, 0)')}. מתחילים ממנה תמיד.`, e:'📍'},
+       {w:'צעד', d:'משבצת אחת על הרשת.', e:'👣'},
+       {w:'x: ימינה', d:'המספר הראשון בכתובת אומר כמה צעדים ימינה.', e:'➡️'},
+       {w:'y: למעלה', d:'המספר השני בכתובת אומר כמה צעדים למעלה.', e:'⬆️'}],
      examples:[
-       {title:'דוגמה 1: מסמנים (2, 5)', svg:() => gridSVG(6, 6, [{t:'route', x:2, y:5}, P(2, 5, {color:'#14a3a3', text:'(2, 5)', pos:'right'})], true), text:'מתחילים בראשית, הולכים 2 ימינה, ואז 5 למעלה. שם מניחים את הנקודה.'},
-       {title:'דוגמה 2: נקודה על הציר (4, 0)', svg:() => gridSVG(6, 6, [{t:'route', x:4, y:0}, P(4, 0, {color:'#14a3a3', text:'(4, 0)', pos:'up'})], true), text:'הולכים 4 ימינה ולא עולים בכלל, כי y הוא 0. הנקודה נשארת על ציר x.'}],
+       {title:'דוגמה 1: מסמנים (2, 5)', steps:[
+         {svg:() => gridSVG(6, 6, [P(0, 0, {color:'#14a3a3', text:'(0, 0)', pos:'up'})], true), text:`מתחילים תמיד בראשית ${ltr('(0, 0)')}.`},
+         {svg:() => gridSVG(6, 6, [{t:'route', x:2, y:0}, P(2, 0, {color:'#14a3a3'})], true), text:'2 צעדים ימינה.'},
+         {svg:() => gridSVG(6, 6, [{t:'route', x:2, y:5}, P(2, 5, {color:'#14a3a3'})], true), text:'ועכשיו 5 צעדים למעלה.'},
+         {svg:() => gridSVG(6, 6, [{t:'route', x:2, y:5}, P(2, 5, {color:'#1fa463', text:'(2, 5)', pos:'right'})], true), text:`כאן מניחים את הנקודה ${ltr('(2, 5)')}.`}]},
+       {title:'דוגמה 2: נקודה על הציר (4, 0)', steps:[
+         {svg:() => gridSVG(6, 6, [P(0, 0, {color:'#14a3a3', text:'(0, 0)', pos:'up'})], true), text:'מתחילים בראשית.'},
+         {svg:() => gridSVG(6, 6, [{t:'route', x:4, y:0}, P(4, 0, {color:'#14a3a3'})], true), text:'4 צעדים ימינה.'},
+         {svg:() => gridSVG(6, 6, [{t:'route', x:4, y:0}, P(4, 0, {color:'#1fa463', text:'(4, 0)', pos:'up'})], true), text:'y הוא 0, ולכן לא עולים בכלל. הנקודה נשארת על ציר x.'}]}],
+     checks:[{q:'מאיפה מתחילים לסמן נקודה?', opts:[`מהראשית ${ltr('(0, 0)')}`, `מהנקודה ${ltr('(5, 5)')}`, 'מכל מקום'], answer:0, say:'נכון! תמיד מתחילים בראשית.'}],
      build:() => {
        let x1 = rnd(1, 4), y1 = rnd(1, 4), x2 = rnd(2, 5), y2 = rnd(2, 5), x3 = rnd(5, 8), y3 = rnd(3, 6);
        if (x1 === y1) y1 = (y1 % 4) + 1; if (x2 === y2) y2 = (y2 % 4) + 2;
@@ -294,8 +350,25 @@ svg{display:block;width:100%;height:auto}
       <div class="card"><span class="tag">יחידה ${u.id}</span><h1>${u.ico} ${u.title}</h1>
         <p>${u.story}</p>${u.mini ? `<div class="ex-grid"><div>${u.mini()}</div><p>${u.miniText}</p></div>` : ''}
         <div class="rule">${u.rule}</div></div>
-      <div class="ex-grid">${u.examples.map(e => `<div class="ex ${e.no ? 'no' : ''}"><h3>${e.title}</h3>${e.svg()}<p style="margin:0">${e.text}</p></div>`).join('')}</div>
+      <div class="card"><h2>🔤 המילים שנצטרך</h2><div class="gloss">${u.gloss.map(g => `<div class="gl"><div class="gv">${g.v ? g.v() : g.e}</div><b>${g.w}</b><span>${g.d}</span></div>`).join('')}</div></div>
+      <h2>👀 דוגמאות, שלב אחר שלב</h2>
+      <div class="ex-grid">${u.examples.map((e, k) => `<div class="ex ${e.no ? 'no' : ''}" data-e="${k}"><h3>${e.title}</h3><div class="sv"></div><p class="st" style="margin:0"></p>
+        <div class="row"><button class="btn ghost nx" type="button"></button><span class="small cnt"></span></div></div>`).join('')}</div>
+      <div class="card"><h2>🧠 בדיקה קטנה (בלי ציון)</h2>${u.checks.map((c, k) => `<div class="chk" data-c="${k}"><p><b>${c.q}</b></p><div class="row">${c.opts.map((o, n) => `<button class="btn ghost co" type="button" data-n="${n}">${o}</button>`).join('')}</div><div class="cr"></div></div>`).join('')}</div>
       <div class="row"><button class="btn green" id="go" type="button">אני מוכן, מתחילים לתרגל! 💪</button><button class="btn ghost" id="back" type="button">חזרה לתפריט</button></div></div>`;
+    app.querySelectorAll('.ex').forEach(box => {
+      const e = u.examples[+box.dataset.e], n = e.steps.length; let k = 0;
+      const show = () => { box.querySelector('.sv').innerHTML = e.steps[k].svg(); box.querySelector('.st').innerHTML = e.steps[k].text;
+        box.querySelector('.cnt').textContent = `שלב ${k + 1} מתוך ${n}`; box.querySelector('.nx').textContent = k < n - 1 ? 'השלב הבא ▶' : 'עוד פעם מההתחלה ↺'; };
+      box.querySelector('.nx').addEventListener('click', () => { k = (k + 1) % n; show(); }); show();
+    });
+    app.querySelectorAll('.chk').forEach(box => {
+      const c = u.checks[+box.dataset.c];
+      box.querySelectorAll('.co').forEach(b => b.addEventListener('click', () => {
+        if (+b.dataset.n === c.answer) { box.querySelectorAll('.co').forEach(x => x.disabled = true); b.style.borderColor = 'var(--good)'; box.querySelector('.cr').innerHTML = `<div class="fb ok pop"><b>${c.say} 🎉</b></div>`; sfx.good(); confetti(50, 1500); }
+        else { b.disabled = true; sfx.soft(); box.querySelector('.cr').innerHTML = '<div class="fb no"><b>כמעט! קרא שוב את הכלל למעלה ונסה שוב 🙂</b></div>'; }
+      }));
+    });
     $('#go').addEventListener('click', () => start(id)); $('#back').addEventListener('click', home);
   }
 
