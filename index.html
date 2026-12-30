@@ -64,6 +64,10 @@ svg{display:block;width:100%;height:auto}
 .tsec{font-weight:800;color:var(--muted);text-align:left;font-variant-numeric:tabular-nums}
 #tbox.low #tfill{background:var(--bad)}#tbox.low .tsec{color:var(--bad)}
 @media (max-width:640px){.hardcard{grid-template-columns:1fr}}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.zone{background:var(--paper);border:3px solid var(--line);color:var(--ink);font-family:var(--f-display);font-size:1.35rem;padding:14px}
+.zone[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+@media (max-width:560px){.zones{grid-template-columns:1fr}}
 /* play */
 .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
 .vis{background:var(--paper);border:2px solid var(--line);border-radius:22px;padding:10px}
@@ -335,7 +339,7 @@ svg{display:block;width:100%;height:auto}
   const st2 = n => n === 1 ? 'צעד אחד' : n + ' צעדים';
   // ---------- hard timed challenge ----------
   const numOpts = (c, cands) => { const m = new Set([c]); for (const x of shuffle(cands)) { if (m.size >= 4) break; if (x > 0 && x !== c) m.add(x); } for (let k = 1; m.size < 4; k++) m.add(c + k); return shuffle([...m]).map(v => ({v:String(v), label:ltr(String(v))})); };
-  const HARD = {id:'h', ico:'🔥', color:'#e2603f', title:'אתגר מהיר',
+  const HARD = {id:'h', ico:'🔥', color:'#e2603f', title:'אתגר מהיר', best:'hardBest',
     build:() => {
       const qs = [];
       // 1. missing number, bigger jumps
@@ -374,6 +378,31 @@ svg{display:block;width:100%;height:auto}
       return qs;
     }};
 
+  // ---------- signed numbers: the 12 subtraction exercises, multiple choice against the clock ----------
+  const EXS = [[1,-5],[3,-1],[-4,-7],[-3,7],[-8,-2],[4,9],[-9,0],[1,6],[-6,2],[-7,-10],[-10,5],[0,-9]];
+  const nm = n => n < 0 ? '−' + (-n) : String(n);
+  const sg = n => n === 0 ? '0' : `(${n > 0 ? '+' : '−'}${Math.abs(n)})`;
+  function numLine(a, r, done){
+    const lo = Math.min(-10, r), hi = Math.max(10, r), X = v => 24 + (v - lo) * 552 / (hi - lo);
+    let s = `<rect width="600" height="150" rx="14" fill="${PAPER}"/><line x1="10" y1="95" x2="590" y2="95" stroke="${INK}" stroke-width="3.5"/>`;
+    for (let v = lo; v <= hi; v++) s += `<line x1="${X(v)}" y1="${v ? 88 : 82}" x2="${X(v)}" y2="${v ? 102 : 108}" stroke="${INK}" stroke-width="${v ? 2 : 4}"/>` + T(X(v), 126, nm(v), hi - lo > 20 ? 11 : 14);
+    if (done && a !== r) s += `<path d="M${X(a)} 84 Q${(X(a) + X(r)) / 2} 0 ${X(r)} 84" fill="none" stroke="#e59500" stroke-width="5"/>`;
+    s += `<circle cx="${X(a)}" cy="95" r="9" fill="#fff" stroke="#2f6fe0" stroke-width="4"/>`;
+    if (done) s += `<circle cx="${X(r)}" cy="95" r="8" fill="#1fa463"/>`;
+    return `<svg viewBox="0 0 600 150" direction="ltr" role="img" aria-label="ציר מספרים">${s}</svg>`;
+  }
+  const SIGN = {id:'s', ico:'➖', color:'#7a4fd6', title:'חיסור מכוונים', best:'signBest',
+    build:() => shuffle(EXS).map(([a, b]) => {
+      const r = a - b, set = new Set([r]);
+      for (const c of shuffle([a + b, -r, b - a])) { if (set.size >= 4) break; set.add(c || 0); }
+      for (let k = 1; set.size < 4; k++) { set.add(r + k); if (set.size < 4) set.add(r - k); }
+      const same = b === 0 ? `${sg(a)} − 0` : `${sg(a)} ${b < 0 ? '+' : '−'} ${Math.abs(b)}`;
+      const rule = b === 0 ? 'מחסרים 0, ולכן לא זזים.' : b < 0 ? 'מינוס ומינוס הופכים לפלוס.' : 'מינוס ופלוס: זה מינוס.';
+      return {kind:'choose', secs:25, title:ltr(`${sg(a)} − ${sg(b)} = ?`), sub:'כמה יוצא?', vis:done => numLine(a, r, done),
+        opts:shuffle([...set]).map(v => ({v:String(v), label:ltr(nm(v))})), answer:String(r), why:`${rule}<br>${ltr(`${same} = ${nm(r)}`)}`};
+    })};
+  let zone = 1;
+
   // ---------- screens ----------
   const app = $('#app');
   let cur = null;   // {u, i, qs, m, hinted, results:[stars], answered}
@@ -384,13 +413,20 @@ svg{display:block;width:100%;height:auto}
 
   function home(){
     stopTimer(); cur = null; updateTop(); window.scrollTo(0, 0);
-    app.innerHTML = `<div class="hero"><h1>מתמטיקה <em>בכיף</em> עם ${NAME}! 🚀</h1>
-      <p>שלוש הרפתקאות במערכת הצירים. בכל אחת מכינים, לומדים דוגמאות, ואז פותרים 5 אתגרים. אתה תצליח!</p></div>
+    const head = `<div class="hero"><h1>מתמטיקה <em>בכיף</em> עם ${NAME}! 🚀</h1><p>בוחרים אזור ומתחילים. אתה תצליח!</p></div>
+      <div class="zones"><button class="zone" type="button" data-z="1" aria-pressed="${zone === 1}">📍 אזור 1: מערכת צירים</button><button class="zone" type="button" data-z="2" aria-pressed="${zone === 2}">➖ אזור 2: מספרים מכוונים</button></div>`;
+    const axes = `<p class="sub">שלוש הרפתקאות. בכל אחת מכינים, לומדים דוגמאות, ואז פותרים 5 אתגרים.</p>
       <div class="units">${UNITS.map(u => `<button class="unit" ${css(u)} data-u="${u.id}" type="button"><span class="ico">${u.ico}</span><h2>יחידה ${u.id}: ${u.title}</h2><span>${u.short}</span>
         <div class="bar" aria-hidden="true"><i style="width:${stars(u.id) / 15 * 100}%"></i></div>
         <span class="stars">${'⭐'.repeat(Math.min(5, Math.ceil(stars(u.id) / 3)))}${stars(u.id) ? '' : '☆☆☆☆☆'}</span>
         <span class="go">${stars(u.id) ? `${stars(u.id)} מתוך 15 כוכבים · לשחק שוב` : 'מתחילים ←'}</span></button>`).join('')}</div>
       <button class="unit hardcard" style="--c:#e2603f" id="hardbtn" type="button"><span class="ico">🔥</span><div><h2>אתגר מהיר: רמה קשה יותר</h2><span>8 שאלות על זמן, 20 עד 30 שניות לכל שאלה. ${save.hardBest ? `השיא שלך: ${save.hardBest} נקודות` : 'מי שמוכן, מוזמן!'}</span></div><span class="go">אני רוצה אתגר ←</span></button>`;
+    const signs = `<div class="card"><h2>➖ חיסור מספרים מכוונים</h2>
+      <div class="rule" style="margin:12px 0">מינוס ומינוס הופכים לפלוס: ${ltr('(+1) − (−5) = (+1) + 5 = 6')}<br>מינוס ופלוס זה מינוס: ${ltr('(+4) − (+9) = (+4) − 9 = −5')}</div></div>
+      <button class="unit hardcard" style="--c:#7a4fd6;margin-top:16px" id="signbtn" type="button"><span class="ico">⏱</span><div><h2>משחק על זמן: ${EXS.length} תרגילים</h2><span>4 תשובות לבחירה, 25 שניות לכל תרגיל. ${save.signBest ? `השיא שלך: ${save.signBest} נקודות` : 'מוכן? מתחילים!'}</span></div><span class="go">לשחק ←</span></button>`;
+    app.innerHTML = head + (zone === 1 ? axes : signs);
+    app.querySelectorAll('.zone').forEach(b => b.addEventListener('click', () => { zone = +b.dataset.z; home(); }));
+    if (zone === 2) { $('#signbtn').addEventListener('click', () => { cur = {u:SIGN, i:0, qs:SIGN.build(), results:[], hard:true, score:0}; question(); }); return; }
     $('#hardbtn').addEventListener('click', hardIntro);
     app.querySelectorAll('.unit:not(.hardcard)')
     .forEach(b => b.addEventListener('click', () => gate(+b.dataset.u)));
@@ -444,7 +480,7 @@ svg{display:block;width:100%;height:auto}
     stopTimer(); const q = cur.qs[cur.i], u = cur.u, n = cur.qs.length; cur.m = 0; cur.hinted = false; cur.done = false; cur.miss = []; window.scrollTo(0, 0);
     const vis = q.vis ? q.vis() : gridSVG(q.xmax, q.ymax, q.layers);
     const dots = cur.qs.map((_, k) => `<i class="${k < cur.i ? 'done' : k === cur.i ? 'now' : ''}"></i>`).join('');
-    const label = cur.hard ? `🔥 אתגר מהיר · שאלה ${cur.i + 1} מתוך ${n} · ${cur.score} נק׳` : `יחידה ${u.id} · ${u.title} · אתגר ${cur.i + 1} מתוך ${n}`;
+    const label = cur.hard ? `${u.ico} ${u.title} · שאלה ${cur.i + 1} מתוך ${n} · ${cur.score} נק׳` : `יחידה ${u.id} · ${u.title} · אתגר ${cur.i + 1} מתוך ${n}`;
     app.innerHTML = `<div class="layout" ${css(u)}><div class="vis ${q.kind === 'click' ? 'clickable' : ''}" id="vis">${vis}</div>
       <section class="panel"><div class="lvl">${label}</div><div class="dots" aria-hidden="true">${dots}</div>
         ${cur.hard ? '<div id="tbox"><div class="tbar"><div id="tfill"></div></div><div class="tsec" id="tsec"></div></div>' : ''}
@@ -468,7 +504,7 @@ svg{display:block;width:100%;height:auto}
 
   function correct(){
     stopTimer(); const q = cur.qs[cur.i]; cur.done = true;
-    $('#vis').innerHTML = q.vis ? q.vis() : gridSVG(q.xmax, q.ymax, q.after);
+    $('#vis').innerHTML = q.vis ? q.vis(true) : gridSVG(q.xmax, q.ymax, q.after);
     $('#vis').classList.remove('clickable'); $('#vis').onclick = null; hideHint(); sfx.good();
     if (cur.hard) {
       const pts = 100 + Math.round(cur.left * 5); cur.score += pts; cur.results.push(1);
@@ -481,7 +517,7 @@ svg{display:block;width:100%;height:auto}
   }
   function reveal(head){
     stopTimer(); const q = cur.qs[cur.i]; cur.done = true; cur.results.push(cur.hard ? 0 : 1); cur.miss = [];
-    $('#vis').innerHTML = q.vis ? q.vis() : gridSVG(q.xmax, q.ymax, q.after);
+    $('#vis').innerHTML = q.vis ? q.vis(true) : gridSVG(q.xmax, q.ymax, q.after);
     $('#vis').classList.remove('clickable'); $('#vis').onclick = null;
     app.querySelectorAll('.opt').forEach(o => { o.disabled = true; if (o.dataset.v === q.answer) o.classList.add('right'); });
     $('#fb').innerHTML = `<div class="fb hint"><b>${head || 'זו התשובה, וממשיכים הלאה 🙂'}</b><br>${q.why}<br>בפעם הבאה זה יהיה קל יותר!</div>`;
@@ -542,15 +578,15 @@ svg{display:block;width:100%;height:auto}
   }
 
   function finishHard(){
-    const ok = cur.results.filter(x => x === 1).length, sc = cur.score, old = save.hardBest || 0, newBest = sc > old; if (newBest) { save.hardBest = sc; persist(); }
+    const u = cur.u, ok = cur.results.filter(x => x === 1).length, n = cur.qs.length, sc = cur.score, old = save[u.best] || 0, newBest = sc > old; if (newBest) { save[u.best] = sc; persist(); }
     window.scrollTo(0, 0);
-    const msg = ok >= 7 ? `וואו, ${NAME}! אתה אלוף! 🏆` : ok >= 4 ? `כל הכבוד, ${NAME}! עבודה מצוינת! 🌟` : `יפה מאוד, ${NAME}, עשית את זה עד הסוף! 💪`;
-    app.innerHTML = `<div class="card end" style="--c:#e2603f"><span class="tag">🔥 אתגר מהיר הושלם</span><h1 style="font-size:2.3rem">${msg}</h1><div class="big">${sc}</div>
-      <p style="font-size:1.3rem;margin:0">${ok} תשובות נכונות מתוך ${cur.qs.length}</p>${newBest ? '<p><b>🎉 שיא אישי חדש!</b></p>' : (save.hardBest ? `<p class="sub">השיא שלך: ${save.hardBest} נקודות</p>` : '')}
+    const msg = ok >= n * .8 ? `וואו, ${NAME}! אתה אלוף! 🏆` : ok >= n / 2 ? `כל הכבוד, ${NAME}! עבודה מצוינת! 🌟` : `יפה מאוד, ${NAME}, עשית את זה עד הסוף! 💪`;
+    app.innerHTML = `<div class="card end" style="--c:#e2603f"><span class="tag">${u.ico} ${u.title}: סיימת!</span><h1 style="font-size:2.3rem">${msg}</h1><div class="big">${sc}</div>
+      <p style="font-size:1.3rem;margin:0">${ok} תשובות נכונות מתוך ${cur.qs.length}</p>${newBest ? '<p><b>🎉 שיא אישי חדש!</b></p>' : (save[u.best] ? `<p class="sub">השיא שלך: ${save[u.best]} נקודות</p>` : '')}
       <div class="row" style="justify-content:center" id="fin"></div></div>`;
     const add = (t, f, c = 'btn') => { const b = document.createElement('button'); b.type = 'button'; b.className = c; b.textContent = t; b.addEventListener('click', f); $('#fin').appendChild(b); };
-    add('עוד סיבוב 🔥', hardIntro); add('חזרה לתפריט', home, 'btn ghost');
-    sfx.win(); confetti(ok >= 4 ? 220 : 90, 4500);
+    add('עוד סיבוב 🔁', u === SIGN ? () => { cur = {u:SIGN, i:0, qs:SIGN.build(), results:[], hard:true, score:0}; question(); } : hardIntro); add('חזרה לתפריט', home, 'btn ghost');
+    sfx.win(); confetti(ok >= n / 2 ? 220 : 90, 4500);
   }
 
   $('#reset').addEventListener('click', () => { if (confirm('למחוק את כל הכוכבים ולהתחיל מחדש?')) { save = {}; persist(); home(); } });
