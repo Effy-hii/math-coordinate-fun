@@ -64,9 +64,11 @@ svg{display:block;width:100%;height:auto}
 .tsec{font-weight:800;color:var(--muted);text-align:left;font-variant-numeric:tabular-nums}
 #tbox.low #tfill{background:var(--bad)}#tbox.low .tsec{color:var(--bad)}
 @media (max-width:640px){.hardcard{grid-template-columns:1fr}}
-.zones{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.zone{background:var(--paper);border:3px solid var(--line);color:var(--ink);font-family:var(--f-display);font-size:1.35rem;padding:14px}
-.zone[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.zones{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:26px 0}
+.zone{background:var(--paper);border:4px solid var(--c);border-radius:28px;color:var(--c);padding:40px 16px;display:grid;gap:14px;justify-items:center;font-family:var(--f-display);font-size:2rem}
+.zone span{font-size:4rem;line-height:1}
+.zone:hover{transform:translateY(-3px)}
+.back{margin-bottom:14px}
 @media (max-width:560px){.zones{grid-template-columns:1fr}}
 /* play */
 .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
@@ -401,7 +403,7 @@ svg{display:block;width:100%;height:auto}
       return {kind:'choose', secs:25, title:ltr(`${sg(a)} − ${sg(b)} = ?`), sub:'כמה יוצא?', vis:done => numLine(a, r, done),
         opts:shuffle([...set]).map(v => ({v:String(v), label:ltr(nm(v))})), answer:String(r), why:`${rule}<br>${ltr(`${same} = ${nm(r)}`)}`};
     })};
-  let zone = 1;
+  let zone = 0;   // 0 = main gate
 
   // ---------- screens ----------
   const app = $('#app');
@@ -413,9 +415,14 @@ svg{display:block;width:100%;height:auto}
 
   function home(){
     stopTimer(); cur = null; updateTop(); window.scrollTo(0, 0);
-    const head = `<div class="hero"><h1>מתמטיקה <em>בכיף</em> עם ${NAME}! 🚀</h1><p>בוחרים אזור ומתחילים. אתה תצליח!</p></div>
-      <div class="zones"><button class="zone" type="button" data-z="1" aria-pressed="${zone === 1}">📍 אזור 1: מערכת צירים</button><button class="zone" type="button" data-z="2" aria-pressed="${zone === 2}">➖ אזור 2: מספרים מכוונים</button></div>`;
-    const axes = `<p class="sub">שלוש הרפתקאות. בכל אחת מכינים, לומדים דוגמאות, ואז פותרים 5 אתגרים.</p>
+    if (!zone) {
+      app.innerHTML = `<div class="hero"><h1>מתמטיקה <em>בכיף</em> עם ${NAME}! 🚀</h1><p>מה נתרגל היום?</p></div>
+        <div class="zones"><button class="zone" type="button" data-z="1" style="--c:#14a3a3"><span aria-hidden="true">📍</span>מערכת צירים</button><button class="zone" type="button" data-z="2" style="--c:#7a4fd6"><span aria-hidden="true">➖</span>מספרים מכוונים</button></div>`;
+      app.querySelectorAll('.zone').forEach(b => b.addEventListener('click', () => { zone = +b.dataset.z; home(); }));
+      return;
+    }
+    const head = '<button class="btn ghost back" id="gatebtn" type="button">→ לבחירת נושא</button>';
+    const axes = `<h2>📍 מערכת צירים</h2><p class="sub">שלוש הרפתקאות. בכל אחת מכינים, לומדים דוגמאות, ואז פותרים 5 אתגרים.</p>
       <div class="units">${UNITS.map(u => `<button class="unit" ${css(u)} data-u="${u.id}" type="button"><span class="ico">${u.ico}</span><h2>יחידה ${u.id}: ${u.title}</h2><span>${u.short}</span>
         <div class="bar" aria-hidden="true"><i style="width:${stars(u.id) / 15 * 100}%"></i></div>
         <span class="stars">${'⭐'.repeat(Math.min(5, Math.ceil(stars(u.id) / 3)))}${stars(u.id) ? '' : '☆☆☆☆☆'}</span>
@@ -425,7 +432,7 @@ svg{display:block;width:100%;height:auto}
       <div class="rule" style="margin:12px 0">מינוס ומינוס הופכים לפלוס: ${ltr('(+1) − (−5) = (+1) + 5 = 6')}<br>מינוס ופלוס זה מינוס: ${ltr('(+4) − (+9) = (+4) − 9 = −5')}</div></div>
       <button class="unit hardcard" style="--c:#7a4fd6;margin-top:16px" id="signbtn" type="button"><span class="ico">⏱</span><div><h2>משחק על זמן: ${EXS.length} תרגילים</h2><span>4 תשובות לבחירה, 25 שניות לכל תרגיל. ${save.signBest ? `השיא שלך: ${save.signBest} נקודות` : 'מוכן? מתחילים!'}</span></div><span class="go">לשחק ←</span></button>`;
     app.innerHTML = head + (zone === 1 ? axes : signs);
-    app.querySelectorAll('.zone').forEach(b => b.addEventListener('click', () => { zone = +b.dataset.z; home(); }));
+    $('#gatebtn').addEventListener('click', () => { zone = 0; home(); });
     if (zone === 2) { $('#signbtn').addEventListener('click', () => { cur = {u:SIGN, i:0, qs:SIGN.build(), results:[], hard:true, score:0}; question(); }); return; }
     $('#hardbtn').addEventListener('click', hardIntro);
     app.querySelectorAll('.unit:not(.hardcard)')
